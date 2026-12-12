@@ -2,59 +2,104 @@
 
 ## Install and migrate
 
-Use Minecraft **26.2**, NeoForge **26.2.0.82** and Java **25**. Install only `ViaNeoForgePlus-5.0.1.jar` for Java-edition servers.
-For Bedrock, add the separate `vianeoforgeplus-bedrock-1.0.0.jar` as well. Neither Fabric Loader nor Fabric API is needed.
+1. Set up a **Minecraft Java 26.3** instance with **NeoForge 26.3.0.38-beta** and **Java 25**.
+2. Get the matching mod JAR from the [build artifacts](https://github.com/fadeway37/ViaNeoForgePlus/actions/workflows/build.yml)
+   or [build it locally](../CONTRIBUTING.md#setting-up-a-workspace). Extract the artifact ZIP if needed.
+3. Put `ViaNeoForgePlus-5.1.4.jar` in the instance's `mods/` folder. Remove older copies. Skip the sources JAR,
+   Fabric Loader and Fabric API.
+4. Start the NeoForge profile. Open **Multiplayer** and click **ViaNeoForgePlus** in the top right.
+   You can also open **Mods → ViaNeoForgePlus → Config**.
 
-Before upgrading from 4.x, back up the instance's `config/vianeoforgeplus` directory and remove the older core JAR from that instance.
-5.x reorganizes the API and settings; review defaults instead of assuming every old setting was migrated.
-Visual features are now in the core, so do not install a separate old visuals module.
-Bedrock support and its dependencies have moved out of the core. Keep account files private; never attach them to an issue report.
-No automatic account/config/world migration from another instance is performed by the test launcher.
+Upgrading from 4.x? Back up `config/vianeoforgeplus/` first, remove the separate visuals module and review the
+migrated settings. Visual features are included in the core. For Bedrock, check [addon compatibility](../README.md#bedrock-edition).
+
+![The ViaNeoForgePlus button in the top right of the Multiplayer screen](preview/multiplayer.png)
 
 ## Protocol selection
 
-**Multiplayer → ViaNeoForgePlus** opens the protocol screen. It is also available from NeoForge's mod-list Config button.
-Tabs group protocols by era, and search matches version/update names. **Auto Detect (1.7+ servers)** detects a supported Java server's version when connecting.
-Change the global target only while disconnected. **Add/Edit Server → Set version** stores a per-server override in `servers.dat`; Reset restores the global choice.
-The Direct Connect button changes the global selection. Button placement is configurable in General settings.
+While disconnected, select the version your server runs. Click **Back**, select the server and click **Join Server**.
+This version applies to all servers unless you [set a version for a single server](#per-server-versions).
 
-BetaCraft and ClassiCube lists remain available. Joining authenticated servers requires the corresponding valid account/session.
-Their online/account workflows are not covered by the offline regression tests.
+Browse by era or search all tabs by version or update name. For example, searching for `1.7.9` also finds the
+`1.7.6-1.7.10` range. To use the version a server reports when you join, choose **Modern → Auto Detect (1.7+ servers)**.
+If the server reports the wrong version, select it manually.
+
+![The Modern tab with Auto Detect above the version list and 26.2 selected](preview/protocol_selection.png)
+
+Click the **star** next to a version to add it to **Favorites** or remove it without changing your selection.
+If you star the client's own version, that favorite follows the client when you upgrade.
+
+![The Favorites tab with the 26.1–26.1.2 version range selected](preview/favorites.png)
+
+### Per-server versions
+
+Click **Add Server**, or select a saved server and click **Edit**. Click **Set version** in the top right.
+
+![Set version on the Edit Server Info screen](preview/set_version_for_server.png)
+
+Pick a version, or click **Reset** to use the global version again. Click **Back**, then **Done** to save the server.
+Minecraft stores the override in `servers.dat` and uses it for both pinging and joining.
+
+![The per-server version picker with Reset at the bottom](preview/force_version.png)
+
+**Direct Connection → ViaNeoForgePlus** changes the global version. It does not save a version for the address.
+
+## Server lists
+
+While disconnected, open **ViaNeoForgePlus → Server lists**.
+
+![The Server lists menu with ClassiCube and BetaCraft buttons](preview/classicube_servers.png)
+
+### BetaCraft
+
+Browse by era or search by server name or version. ViaNeoForgePlus selects the server's version when you join.
+For **Online Mode** servers, sign in to Minecraft and enable **Settings → General → BetaCraft authentication**.
+
+![BetaCraft servers with their versions, player counts and Online Mode labels](preview/betacraft_servers.png)
+
+### ClassiCube
+
+Sign in with a [ClassiCube account](https://www.classicube.net/) to see the server list. Enter the email code if
+prompted. The mod saves your login in `classicube.json` and signs in again after a restart. Use **Logout** to remove it.
+
+![The ClassiCube login screen with empty name and password fields](preview/classicube_login.png)
 
 ## Settings and commands
 
-Settings have General, Visual and Advanced tabs; optional integrations may add tabs, including Bedrock.
-Version-range settings act only within their supported target range. Advanced options are intended for debugging.
+Open **Settings** to search across **General**, **Visual** and **Advanced**. In **General**, you can move the
+buttons on the Multiplayer, Add Server and Direct Connection screens. Turn off **Save selected protocol version**
+to start each session on the client's own version. Settings with a version range apply only inside that range.
+**Advanced** options are for debugging.
 
-The primary command is `/vianeoforgeplus`; `/viafabricplus` remains an alias.
-Use `/vianeoforgeplus settings` for settings; historical targets also expose `settime` and `listextensions` where applicable.
-ViaVersion diagnostic commands may upload diagnostic data: inspect what will be shared before creating a dump.
-The F3 debug screen can display the ViaNeoForgePlus connection information.
+![General settings for button positions, saving the selected version and BetaCraft authentication](preview/settings_selection.png)
 
-## Bedrock addon
+| Client command | Effect |
+| --- | --- |
+| `/vianeoforgeplus settings` | Open settings. |
+| `/vianeoforgeplus settime <time>` | Set local world time on Alpha a1.0.16.2 and older. |
+| `/vianeoforgeplus listextensions` | List the server's Classic Protocol Extensions on c0.30 CPE. |
 
-Install core **5.0.1** and addon **1.0.0**, then select **Bedrock 1.26.30** in the protocol screen.
-Bedrock uses UDP (normally port 19132), unlike Java's TCP server connection.
-The Bedrock settings include automatic default-port replacement and experimental-feature toggles.
-Authenticated servers and Realms require a Microsoft/Bedrock account via **Account for Bedrock Edition**; complete authentication yourself in the browser.
-The Realms control stays unavailable until an account is set.
-This feature retains upstream ViaBedrock limitations and is not a guarantee of compatibility with a different Bedrock protocol version.
+`/viafabricplus` is an alias for `/vianeoforgeplus`. Review diagnostic data before using commands that upload a dump.
 
 ## Configuration
 
-Files are under the **current instance's** `config/vianeoforgeplus`:
+The current instance stores these files under `config/vianeoforgeplus/`:
 
-- `settings.json`: settings and selected protocol.
-- `classicube.json`: ClassiCube account data, when configured.
-- `viaversion.yml`, `viabackwards.yml`, `vialegacy.yml`, `viaaprilfools.yml`: Java protocol libraries.
-- With the addon: `bedrock.json` (account data) and ViaBedrock configuration/resources.
+- `settings.json`: settings, selected protocol, favorites and the native version used to update favorites.
+- `classicube.json`: saved ClassiCube login. Keep this file private.
+- `viaversion.yml`, `viabackwards.yml`, `vialegacy.yml` and `viaaprilfools.yml`: protocol library settings.
 
-**Runtime library overrides in `jars/` are not supported on NeoForge.** Its module graph cannot accept Fabric's mutable-classloader trick.
-Old JARs there are ignored with a warning, not loaded. To test a different Via library, change the pinned Gradle dependency and rebuild.
-The directory may still be created for compatibility. Do not place ordinary mods there.
+NeoForge ignores library overrides in `config/vianeoforgeplus/jars/` and logs a warning. To change a bundled
+library, [update the dependency and rebuild](MAINTAINING.md#update-dependencies).
 
 ## Troubleshooting
 
-Check the instance's `logs/latest.log` and `crash-reports`. A menu-only launch does not prove gameplay Mixins are valid.
-Use a clean two-mod (or core-only) instance to reproduce issues. Do not upload account JSON, access tokens or unrelated private logs.
-See [the test report](TESTING-5.0.1.md) for the verified scenarios and explicit limitations of this release.
+After joining a server, press **F3**. Look for `[ViaFabricPlus]` on the right. The line below the mod version shows
+the client protocol (`C`) and server protocol (`S`). If the server version is wrong, check its saved override first.
+
+![F3 showing ViaNeoForgePlus 5.1.4 on a NeoForge 26.3 client connected to a 26.1.2 server](preview/debug_hud.png)
+
+Reproduce crashes with just the core mod and check `logs/latest.log` and
+`crash-reports/`. Include the client, NeoForge, Java, mod and server versions in your
+[bug report](https://github.com/fadeway37/ViaNeoForgePlus/issues). Remove private information from logs and never
+attach account files.

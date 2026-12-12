@@ -1,86 +1,43 @@
 # Contributing to ViaNeoForgePlus
 
-Thanks for your interest in contributing! This guide will walk you through setting up a workspace, updating
-translations, adding features, and maintaining high-quality contributions.
+## Setting up a workspace
 
----
+Use **JDK 25** and the checked-in Gradle wrapper. [gradle.properties](gradle.properties) pins the JDK,
+Minecraft and NeoForge versions for each branch. On Windows, replace `./gradlew` with `.\gradlew.bat`.
 
-## Setting Up a Workspace
+~~~sh
+git clone --branch ver/26.3 https://github.com/fadeway37/ViaNeoForgePlus.git
+cd ViaNeoForgePlus
+./gradlew createMinecraftArtifacts
+~~~
 
-ViaNeoForgePlus uses **Gradle** with **NeoForge ModDevGradle**. Use the included Gradle wrapper and the Java version
-specified by `project_jvm_version` in [gradle.properties](gradle.properties).
+Import the project as a Gradle project in your IDE and select the same JDK for Gradle.
 
-1. Clone the repo:
+- `./gradlew runClient` starts the NeoForge development client.
+- `./gradlew build` builds and verifies the mod. Install `build/libs/ViaNeoForgePlus-5.1.4.jar` to test the packaged mod.
+- `./gradlew publishToMavenLocal` makes the core available to [local integrations](docs/DEVELOPER_API.md).
 
-   ```bash
-   git clone https://github.com/fadeway37/ViaNeoForgePlus
-   ```
-2. Enter the project folder:
+For the optional tests and production client checks, see [Maintaining ViaNeoForgePlus](docs/MAINTAINING.md#build-and-checks).
 
-   ```bash
-   cd ViaNeoForgePlus
-   ```
-3. Prepare Minecraft sources:
+## Updating translation files
 
-   ```bash
-   ./gradlew createMinecraftArtifacts
-   ```
-4. Open the project as a **Gradle project** in your preferred IDE.
-5. Run the mod:
+Contribute shared translations through [ViaFabricPlus on Crowdin](https://crowdin.com/project/viafabricplus).
+Keep the `viafabricplus` translation keys in the NeoForge port.
 
-   ```bash
-   ./gradlew runClient
-   ```
+## Adding a new feature or fixing a bug
 
-Build the mod with `./gradlew build`. On Windows, use `.\gradlew.bat` in place of `./gradlew`.
+1. Branch from the active `ver/<minecraft-version>` branch and target that branch in your pull request.
+2. Follow the existing code style and [Google Java Style Guide](https://google.github.io/styleguide/javaguide.html).
+   For public API changes, preserve compatibility where possible and update the Javadocs and [API guide](docs/DEVELOPER_API.md).
+3. Run the build and test the affected scenario. Include reproduction steps, the client and server versions,
+   and the expected and observed behavior in your pull request.
 
----
+## Adding protocol fixes
 
-## Updating Translation Files
+Show how the original game handled the interaction, preferably with a source diff. Check whether ViaVersion already
+handles the protocol difference. Keep client fixes focused on historical gameplay, rendering or network behavior.
+Test both the affected version and a version outside the fix's range.
 
-Translations are shared with ViaFabricPlus. If you want to help translate the mod, you can do so on
-[Crowdin](https://crowdin.com/project/viafabricplus).
+## Maintaining the mod
 
----
-
-## Adding a New Feature or Fixing a Bug
-
-1. Start from the current active `ver/<version>` branch.
-2. Create a branch (e.g. `feature/fix-xyz` or `fix/fix-xyz`).
-3. Open your pull request against that same `ver/<version>` branch.
-4. Implement and test your changes thoroughly.
-5. Write clean, readable code (descriptive names, no clutter).
-6. Follow [Google's Java Code Style](https://google.github.io/styleguide/javaguide.html).
-7. If you modify the API:
-
-    - Update documentation in `docs/`
-    - Add Javadocs to your code
-    - Avoid breaking backwards compatibility unless absolutely necessary
-8. Open a pull request and wait for review.
-
----
-
-## Adding Protocol Fixes
-
-Protocol fixes are the **heart of ViaNeoForgePlus**. They're what make this project unique, so it's important to add only
-relevant and correct changes.
-
-Guidelines for fixes:
-
-- Only add fixes that **affect gameplay, visuals or server communication**
-- Avoid **cosmetic changes unrelated to version differences**
-- If unsure, ask on the [issue tracker](https://github.com/fadeway37/ViaNeoForgePlus/issues)
-- The most useful fixes usually involve **movement or networking**
-
-Proof is required:
-
-- Show that your fix matches real game changes
-- Provide a source diff (if available)
-
-Remember: fixes should reflect actual **historical behavior**, not cosmetic adjustments.
-
----
-
-## Maintaining the Mod
-
-For details on ongoing development, see [MAINTAINING.md](docs/MAINTAINING.md).
+See the [update and release instructions](docs/MAINTAINING.md) for upstream merges and NeoForge checks.

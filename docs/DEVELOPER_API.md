@@ -1,131 +1,116 @@
 # Developer API
 
-ViaNeoForgePlus exposes events and utility functions so other mods can integrate with it.
-If you want to include it in your project, keep in mind:
+## Adding as a dependency
 
-- Use the Java version specified by `project_jvm_version` in [gradle.properties](../gradle.properties)
-- Needs a **NeoForge ModDevGradle** setup (since it's a Minecraft mod, not a standalone API library)
+Use a NeoForge ModDevGradle project with the Minecraft, NeoForge and JDK versions in
+[gradle.properties](../gradle.properties). Run `./gradlew publishToMavenLocal` in the ViaNeoForgePlus checkout
+(`.\gradlew.bat publishToMavenLocal` on Windows). The core artifact includes the public API and protocol libraries.
 
-## Adding as a Dependency
-
-Use the `vianeoforgeplus` artifact, which includes the **public API**.
-Run `./gradlew publishToMavenLocal` in the ViaNeoForgePlus repository, then add it to your project:
+Use the version you published locally in your mod's build:
 
 ### Kotlin (Gradle)
 
-```kotlin
-repositories {
-    mavenLocal()
-}
+~~~kotlin
+repositories { mavenLocal() }
 
 dependencies {
-    // Replace it with the release you published
-    runtimeOnly("com.viaversion:vianeoforgeplus:x.x.x") {
-        isTransitive = false
-    }
-    compileOnly("com.viaversion:vianeoforgeplus:x.x.x") {
-        isTransitive = false
-    }
+    implementation("com.viaversion:vianeoforgeplus:5.1.4") { isTransitive = false }
 }
-```
+~~~
 
 ### Groovy (Gradle)
 
-```groovy
-repositories {
-    mavenLocal()
-}
+~~~groovy
+repositories { mavenLocal() }
 
 dependencies {
-    // Replace it with the release you published
-    runtimeOnly("com.viaversion:vianeoforgeplus:x.x.x") {
-        transitive = false
-    }
-    compileOnly("com.viaversion:vianeoforgeplus:x.x.x") {
-        transitive = false
-    }
+    implementation('com.viaversion:vianeoforgeplus:5.1.4') { transitive = false }
 }
-```
+~~~
 
-Declare a client-side required dependency on `vianeoforgeplus` in `META-INF/neoforge.mods.toml`.
-Users need to install ViaNeoForgePlus alongside your mod; do not bundle it inside your own JAR.
+If your mod requires ViaNeoForgePlus, declare `vianeoforgeplus` as a required client dependency in
+`META-INF/neoforge.mods.toml`. Players install the core alongside your mod. Do not bundle it inside your JAR.
 
 ## Using the API
 
-Everything is reached through a single entry point:
+The NeoForge mod ID is `vianeoforgeplus`, but the public Java packages still use `com.viaversion.viafabricplus`.
+Use `ViaFabricPlus.api()`. The old `ViaFabricPlus.getImpl()` and `ViaFabricPlusBase` have been removed.
 
-```java
-import com.viaversion.viafabricplus.ViaFabricPlus;
-import com.viaversion.viafabricplus.api.ViaFabricPlusAPI;
+[ViaFabricPlusAPI](../vianeoforgeplus-api/src/main/java/com/viaversion/viafabricplus/api/ViaFabricPlusAPI.java)
+exposes mod metadata, `apiVersion()` and these interfaces:
 
-final ViaFabricPlusAPI api = ViaFabricPlus.api();
-```
+| Accessor | Use |
+| --- | --- |
+| `protocolTranslation()` | Read global and connection targets, access the ViaVersion connection or listen for changes. |
+| `conversions()` | Convert items between Minecraft and ViaVersion or create dummy connections. |
+| `limitations()` | Check whether an item, enchantment, effect or banner pattern exists in a version. |
+| `screens()` | Open the mod's screens. |
+| `settings()` | Access built-in settings and register groups. |
 
-`ViaFabricPlusAPI` is the only stable API surface other mods should use. Next to the mod's own metadata it hands
-out four sub-APIs:
-
-- `protocolTranslation()` – the target version, per-connection versions, ViaVersion's `UserConnection` and a
-  listener for version changes
-- `conversions()` – translating items between Minecraft and ViaVersion, and dummy user connections
-- `limitations()` – whether an item, enchantment, effect or banner pattern exists in a given version
-- `screens()` – opening the mod's own screens
-
-`apiVersion()` is incremented on every meaningful API change, so you can check what you're running against.
-
-```java
-ViaFabricPlus.api().addChangeProtocolVersionListener((oldVersion, newVersion) -> {
-    // Called whenever the target protocol version changes
-});
-```
-
-> `ViaFabricPlus.getImpl()` and `ViaFabricPlusBase` are deprecated for removal. Use `ViaFabricPlus.api()` and
-> `ViaFabricPlusAPI` instead.
+Read `api.targetVersion()` after connecting to get the resolved target for **Auto Detect**.
+`api.userConnection()` can return `null` while disconnected.
 
 ## Entrypoint
 
-Since your mod may load **after** ViaNeoForgePlus, hook into the loading cycle with a `ViaFabricPlusEntrypoint`.
-Implement it in a public class with a public no-argument constructor:
+Keep your normal NeoForge `@Mod` class. For early callbacks, implement
+[ViaFabricPlusEntrypoint](../vianeoforgeplus-api/src/main/java/com/viaversion/viafabricplus/api/entrypoint/ViaFabricPlusEntrypoint.java)
+in a public class with a public no-argument constructor. ViaNeoForgePlus discovers and instantiates it through
+`ServiceLoader`. All callbacks are optional.
 
-```java
+~~~java
 package com.example;
 
+import com.viaversion.viafabricplus.ViaFabricPlus;
+import com.viaversion.viafabricplus.api.ViaFabricPlusAPI;
 import com.viaversion.viafabricplus.api.entrypoint.ViaFabricPlusEntrypoint;
+import com.viaversion.viafabricplus.api.settings.base.SettingGroup;
+import com.viaversion.viafabricplus.api.settings.base.VersionedBooleanSetting;
 
-public class ExampleEntrypoint implements ViaFabricPlusEntrypoint {
+import static com.viaversion.viaversion.api.protocol.version.ProtocolVersion.v1_12_2;
+import static com.viaversion.viaversion.api.protocol.version.ProtocolVersionRange.andOlder;
+
+public final class ExampleEntrypoint implements ViaFabricPlusEntrypoint {
+    private VersionedBooleanSetting legacyOnly;
+
+    @Override
+    public void onPreSettingsLoading() {
+        SettingGroup group = ViaFabricPlus.api().settings().register("example");
+        legacyOnly = group.registerVersionedBoolean("legacy_only", andOlder(v1_12_2), false);
+    }
+
+    @Override
+    public void onPostGameLoading() {
+        ViaFabricPlusAPI api = ViaFabricPlus.api();
+        api.addChangeProtocolVersionListener((previous, current) -> {
+            if (legacyOnly.isActive(current)) {
+                api.logger().info("Legacy mode enabled for {}", current.getName());
+            }
+        });
+    }
 }
-```
+~~~
 
 Create `src/main/resources/META-INF/services/com.viaversion.viafabricplus.api.entrypoint.ViaFabricPlusEntrypoint`
-and add the class name:
+with this line:
 
-```text
+~~~text
 com.example.ExampleEntrypoint
-```
+~~~
 
-All of its methods are optional. Keep your usual NeoForge `@Mod` class; ViaNeoForgePlus creates the service provider
-for you, so do not instantiate it again there.
+Use `onPostGameLoading()` for client UI setup. `onPostProtocolTranslationLoading()` runs on a worker thread.
+By `onPostRegistryLoading()` the registries are frozen. Register game content on the NeoForge mod bus instead.
 
-Use `onPostGameLoading()` for client UI setup. The protocol-loading callback runs on a worker thread.
-See [ViaFabricPlusEntrypoint](../vianeoforgeplus-api/src/main/java/com/viaversion/viafabricplus/api/entrypoint/ViaFabricPlusEntrypoint.java)
-for the available callbacks.
+## Custom settings
 
-## Custom Settings
+Register groups in `onPreSettingsLoading()`, before the core reads saved values. Pass a unique group ID such as
+`example`. The core builds the translation keys from that ID. Add the following to your mod's `en_us.json`:
 
-`api.settings()` gives access to the mod's own groups and lets you register your own, which then show up as their
-own tab in the settings screen. Register them in `onPreSettingsLoading()`, before saved settings are read:
-
-```java
-@Override
-public void onPreSettingsLoading() {
-    final SettingGroup group = ViaFabricPlus.api().settings().register("example_settings.example");
-
-    final BooleanSetting enabled = group.registerBoolean("enabled", true);
-    final VersionedBooleanSetting legacyOnly = group.registerVersionedBoolean("legacy_only", andOlder(v1_12_2), false);
+~~~json
+{
+  "example_settings.viafabricplus": "Example",
+  "example_settings.viafabricplus.legacy_only": "Legacy mode"
 }
-```
+~~~
 
-The group and its settings are named by translation keys, so the example above needs `example_settings.example`,
-`example_settings.example.enabled` and `example_settings.example.legacy_only` in your language files.
-
-A `VersionedBooleanSetting` displays its version range in the screen, and its `isActive()` only returns `true`
-when the setting is enabled and the target version is inside that range.
+`legacyOnly.value()` reads the saved toggle. `legacyOnly.isActive()` also checks the current protocol range. In this
+example the setting only takes effect when enabled on 1.12.2 or older.

@@ -1,60 +1,80 @@
 # Maintaining ViaNeoForgePlus
 
-## Pinned baselines
+## Update dependencies
 
-Core: ViaFabricPlus **5.0.1**, commit `707b0e0b44fe33f78e5a2f89f37eefec861ec660`.
-Addon: viafabricplus-bedrock **1.0.0**, release `b7ed71bf63485d51cbc099097256158d59622a7e`; source checkout `a3c0498` also includes the upstream post-release documentation update.
-Minecraft **26.2**, NeoForge **26.2.0.82**, Java **25**, ModDevGradle **2.0.141**.
-Core/addon versions track their respective upstream repositories; the addon is not numbered 5.0.1.
+Start from the [exact ViaFabricPlus release](UPSTREAM_REFS.md) on the matching `ver/<minecraft-version>` branch.
+Use the [upstream update guide](https://github.com/ViaVersion/ViaFabricPlus/blob/5.1.4/docs/MAINTAINING.md)
+for game changes. The NeoForge port uses these build files:
 
-Merge release commits into the corresponding active NeoForge version branch. Do not substitute a newer upstream branch tip for a requested release.
-Keep original upstream tags in `refs/upstream/tags/*` and use `upstream/*` for fetched branch refs.
-The tested NeoForge release tags point to port commits, not Fabric commits. Never force-update published tags without a separate coordinated release decision.
-See [ref inventory](UPSTREAM_REFS.md).
+- [gradle.properties](../gradle.properties): set `project_version`, `minecraft_version`, `neoforge_version` and
+  `project_jvm_version`. The [mod metadata](../src/main/resources/META-INF/neoforge.mods.toml) requires the exact
+  Minecraft version. Check its Java and loader requirements when changing the toolchain.
+- [build.gradle.kts](../build.gradle.kts): update ModDevGradle and the embedded Via libraries. Keep the public
+  API in the main source set. Merge libraries targeted by Mixins into the mod output so NeoForge can transform
+  them. Leave Minecraft-provided libraries external and preserve service descriptors and license notices.
+- Update the [CI JDK](../.github/workflows/build.yml) and [standalone launcher](../scripts/launch-standalone-test.ps1)
+  when their versions, manifest paths or JAR names change.
 
-## Architecture that must survive updates
+## Port a Minecraft version
 
-- Main HEAD bootstrap installs the API before vanilla registry bootstrap; NeoForge's early loading list supplies metadata before `ModList` is ready.
-- The complete service-provider list is frozen before pre-settings callbacks. Core initialization happens before addon initialization.
-- Registry-dependent feature work runs after registry freeze, before protocol mapping initialization; the client joins the protocol future before post-game initialization finishes.
-- NeoForge owns ticks, particles, payload registration and the mod-list config screen. Guard callbacks without a live client level/connection.
-- Protocol libraries that Mixins target are merged into transforming mod output. Ordinary library-layer Jar-in-Jar is insufficient.
-- Keep Minecraft libraries external. Do not split packages between core and addon. Preserve service files and dependency license notices.
-- Bedrock's resource-directory fallback uses the module reader when a directory URL is absent. Keep all five WebRTC native binaries in the addon, none in the core.
-- Runtime `config/vianeoforgeplus/jars` overrides are unsupported and must warn, not pretend to work.
-- NeoForge changes method descriptors and call sites: fluid predicates, movement restitution, glide overloads, item-use hooks, tool abilities, key bindings, respawn dimensions and packet byte overloads all need rechecking.
-- In 26.2.0.82, `performUseItemOn` has one `ItemStack.isEmpty` check after NeoForge's interaction event; upstream's ordinal 2 is invalid. Keep the required injection check.
+1. Set `ProtocolTranslationImpl.NATIVE_VERSION` and update the packet types in `ViaFabricPlusProtocol`.
+   Add the release date and a distinct vanilla icon to [version-metadata.json](../src/main/resources/assets/viafabricplus/data/version-metadata.json).
+2. Run `./gradlew createMinecraftArtifacts`. Compare the old and new game code, then check NeoForge's patched
+   method signatures and call sites. Review movement, fluids, interactions, inventory, rendering and packets.
+   Keep [protocol fixes](../CONTRIBUTING.md#adding-protocol-fixes) in `features/` and `injection/mixin/features/`.
+3. Check [Mixin registration](../src/main/resources/viafabricplus.mixins.json) and
+   [access transformers](../src/main/resources/META-INF/accesstransformer.cfg). Verify injection targets and
+   ordinals against the NeoForge client, especially where NeoForge adds event hooks.
+4. Review `versioned-registries.json`, `resource-pack-headers.json` and `entity-dimensions.json` in the
+   [data directory](../src/main/resources/assets/viafabricplus/data). Check entity dimensions manually.
+
+## NeoForge lifecycle
+
+[Entrypoints](../src/main/java/com/viaversion/vianeoforgeplus/Entrypoints.java) discovers all providers at the
+start of `Main.main`. Keep the core first: it installs the API and invokes settings callbacks during its own
+`onPreLoading()`. Addons must be discoverable before those callbacks run.
+
+Run registry-dependent features after registry freeze. Start protocol loading there and wait for it before
+finishing game initialization. Keep client ticks, particles, payload registration and the mod configuration
+screen on NeoForge's hooks. Check for a live level and connection before accessing them.
 
 ## Build and checks
 
-~~~powershell
-.\gradlew.bat build publishToMavenLocal
-# In the independent addon repository:
-.\gradlew.bat build
+Run from the repository root with the wrapper. On Windows use `.\gradlew.bat` instead of `./gradlew`.
+
+~~~sh
+./gradlew build
+./gradlew -Pupdating_minecraft=true test --tests '*OrientationTest'
 ~~~
 
-Both `check` tasks run `verifyDistribution`: metadata version, Mixin entries, duplicate entries, forbidden packages, and core/addon separation.
-The addon additionally checks lifecycle service registration, native resources and split packages against the exact local core dependency.
-The upstream JUnit suite generates Minecraft update data and is gated by `-Pupdating_minecraft=true`; a normal skipped `test` is **not** a passed unit-test suite.
+`build` runs [verifyDistribution](../gradle/verify-distribution.gradle.kts) through `check`. It checks metadata,
+Mixin classes, duplicate entries, the public API and dependency isolation. JUnit is disabled by default.
 
-For this Windows host's Java 25 `PipeImpl: Invalid argument: connect` issue, a per-process `-Djdk.net.unixdomain.tmpdir=<nonexistent-path>` causes TCP fallback.
-Keep that path nonexistent. Do not change Windows security settings or create it. This is an environment workaround, not a required global mod setting.
+The unfiltered `-Pupdating_minecraft=true test` also runs `UpdateTaskTest`, which writes registry and resource
+pack data. Its bootstrap requires NeoForge to initialize `FMLPaths.CONFIGDIR`. If plain JUnit fails at bootstrap,
+review the data manually before releasing.
 
-## Runtime release gate
+## Runtime release checks
 
-1. Build a core-only clean instance and verify the mod list, protocol screen and settings.
-2. Build a second instance with exactly core + addon; verify two lifecycle providers, Bedrock protocol registration and resource initialization.
-3. Actually join an older local Java server. Check rendered world, movement, inventory and server-confirmed placement/breaking. Menu-only tests miss lazy-loaded Mixins.
-4. Install the official NeoForge client and repeat with final JARs in **PRODUCTION**, not only ModDev's DEV launcher.
-5. Separately report Bedrock login/gameplay, Microsoft authentication, Realms and other untested server versions. Do not infer them from startup or a Java-server test.
-6. Record exact versions, local test directories, log evidence and artifact checksums in the release test report. Keep accounts/private runtime files out of Git.
-7. Commit the port, then create matching release tags. Publishing/pushing is a separate action.
+1. Run `./gradlew runClient` for development. Check the mod configuration screen, search, favorites after a
+   restart, per-server overrides and reset.
+2. Install the built JAR in a clean instance of the matching official NeoForge client. Join an older Java server.
+   Check rendering, movement and inventory, then confirm block placement and breaking on the server. Some Mixins
+   load only when entering a world.
+3. For an addon release, build the matching core with `./gradlew build publishToMavenLocal`. Check the addon's
+   Minecraft version and core dependency, then build it in its own repository. Keep ViaBedrock and WebRTC in the
+   addon and avoid split packages. Test both JARs together in a second instance, including provider discovery,
+   protocol registration and resource loading.
+4. Record the exact versions, artifact checksums, tested scenarios and gaps. Verify authenticated servers,
+   Bedrock gameplay and Realms separately. Keep accounts and private logs out of Git.
 
-`scripts/launch-standalone-test.ps1` prepares and launches an **already officially installed** 26.2.0.82 client using version manifests and SHA-1-verified files.
-It supports independent core/bedrock profiles, optional verified cache reuse and loopback QuickPlay. It never reads launcher account files.
-It uses an offline test identity, so it is not a replacement for an authenticated launcher for public servers.
+On Windows, [launch-standalone-test.ps1](../scripts/launch-standalone-test.ps1) uses 64-bit PowerShell 7, Java 25
+and an existing official NeoForge installation. Set `JAVA_HOME` or pass `-JavaHome`. Point `-InstalledClient` to the
+installation root containing `versions/`. The script uses an offline identity and accepts only loopback servers:
 
-## CI
+~~~powershell
+.\scripts\launch-standalone-test.ps1 -InstalledClient 'C:\MinecraftTest' -Profile core -Server '127.0.0.1:25565'
+~~~
 
-The core workflow builds and verifies the core. The addon workflow checks out the matching NeoForge core release, publishes it to MavenLocal, then builds/verifies the addon.
-Until the core commit/tag is pushed to its remote, the addon CI dependency cannot be fetched there. Local builds do not prove a remote CI run has succeeded.
+Omit `-Server` to start at the menu. Use `-Profile bedrock -BedrockJar <path>` only with a matching addon.
+The launcher copies JARs into `instances/<profile>/mods/` and leaves existing mods in place.
