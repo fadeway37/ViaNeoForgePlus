@@ -5,6 +5,7 @@
   <a href="https://neoforged.net"><img src="https://img.shields.io/badge/Mod%20Loader-NeoForge-orange" alt="Mod Loader: NeoForge"></a>
   <img src="https://img.shields.io/badge/Environment-Client-purple" alt="Environment: Client">
   <a href="https://github.com/ViaVersion/ViaFabricPlus"><img src="https://img.shields.io/badge/Port%20of-ViaFabricPlus-blue" alt="Port of ViaFabricPlus"></a><br/>
+  <a href="https://modrinth.com/mod/vianeoforgeplus"><img src="https://img.shields.io/badge/dynamic/json?color=158000&label=downloads&prefix=+%20&query=downloads&url=https://api.modrinth.com/v2/project/PMtL44Ny&logo=modrinth" alt="Modrinth Downloads"></a>
   <a href="https://github.com/fadeway37/ViaNeoForgePlus/actions/workflows/build.yml"><img src="https://github.com/fadeway37/ViaNeoForgePlus/actions/workflows/build.yml/badge.svg" alt="Build Status"></a>
 
   <p><strong>Join older Minecraft Java servers from a NeoForge client.</strong></p>
