@@ -27,15 +27,46 @@ import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.sugar.Local;
 import com.viaversion.viafabricplus.ViaFabricPlus;
 import com.viaversion.viaversion.api.protocol.version.ProtocolVersion;
+import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
+import net.minecraft.tags.FluidTags;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityFluidInteraction;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.material.FluidState;
+import net.minecraft.world.phys.AABB;
+import net.neoforged.neoforge.common.NeoForgeMod;
+import net.neoforged.neoforge.fluids.FluidType;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(EntityFluidInteraction.class)
 public abstract class MixinEntityFluidInteraction {
+
+    @Unique
+    private Entity viaFabricPlus$lavaEntity;
+
+    @Inject(method = "update(Lnet/minecraft/world/entity/Entity;Ljava/util/function/Predicate;)Z", at = @At("HEAD"))
+    private void captureEntity(Entity entity, Predicate<FluidType> typePushPredicate, CallbackInfoReturnable<Boolean> cir) {
+        this.viaFabricPlus$lavaEntity = entity;
+    }
+
+    // <= 1.13.2 queried the world directly, 1.14-1.15.2 set the state on any lava block collision regardless of fluid height
+    @Inject(method = "isInFluid(Lnet/neoforged/neoforge/fluids/FluidType;)Z", at = @At("RETURN"), cancellable = true)
+    private void checkLavaDirectly(FluidType fluid, CallbackInfoReturnable<Boolean> cir) {
+        if (this.viaFabricPlus$lavaEntity != null && fluid == NeoForgeMod.LAVA_TYPE.value() && ViaFabricPlus.api().targetVersion().olderThanOrEqualTo(ProtocolVersion.v1_15_2)) {
+            final AABB box;
+            if (ViaFabricPlus.api().targetVersion().olderThanOrEqualTo(ProtocolVersion.v1_13_2)) {
+                box = this.viaFabricPlus$lavaEntity.getBoundingBox().deflate(0.1F, 0.4F, 0.1F);
+            } else {
+                box = this.viaFabricPlus$lavaEntity.getFluidInteractionBox();
+            }
+            cir.setReturnValue(box != null && this.viaFabricPlus$lavaEntity.level().getBlockStatesIfLoaded(box).anyMatch(state -> state.getFluidState().is(FluidTags.LAVA)));
+        }
+    }
 
     @Definition(id = "eyeY", local = @Local(type = double.class, name = "eyeY"))
     @Definition(id = "fluidTopForCamera", local = @Local(type = double.class, name = "fluidTopForCamera"))

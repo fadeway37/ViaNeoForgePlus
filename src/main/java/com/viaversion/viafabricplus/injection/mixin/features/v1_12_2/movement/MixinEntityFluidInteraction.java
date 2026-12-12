@@ -27,7 +27,10 @@ import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.sugar.Local;
 import com.viaversion.viafabricplus.ViaFabricPlus;
 import com.viaversion.viaversion.api.protocol.version.ProtocolVersion;
+import net.minecraft.tags.FluidTags;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityFluidInteraction;
+import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.spongepowered.asm.mixin.Mixin;
@@ -36,6 +39,25 @@ import org.spongepowered.asm.mixin.injection.Redirect;
 
 @Mixin(EntityFluidInteraction.class)
 public abstract class MixinEntityFluidInteraction {
+
+    @Redirect(method = "update(Lnet/minecraft/world/entity/Entity;Ljava/util/function/Predicate;)Z", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/Entity;getFluidInteractionBox()Lnet/minecraft/world/phys/AABB;"))
+    private AABB useWaterBox1_12_2(Entity instance) {
+        if (ViaFabricPlus.api().targetVersion().olderThanOrEqualTo(ProtocolVersion.v1_12_2)) {
+            return instance.getBoundingBox().inflate(0.0, -0.4F, 0.0).deflate(0.001);
+        } else {
+            return instance.getFluidInteractionBox();
+        }
+    }
+
+    // NeoForge uses a positive tracker height for both water contact and current. In 1.12
+    // even shallow water below the raised box counts if its block intersects the box.
+    @ModifyExpressionValue(method = "update(Lnet/minecraft/world/entity/Entity;Ljava/util/function/Predicate;)Z", at = @At(value = "INVOKE", target = "Ljava/lang/Math;max(DD)D", ordinal = 0))
+    private double trackShallowWater(double height, @Local FluidState fluidState) {
+        if (height == 0.0 && ViaFabricPlus.api().targetVersion().olderThanOrEqualTo(ProtocolVersion.v1_12_2) && fluidState.is(FluidTags.WATER)) {
+            return Double.MIN_NORMAL;
+        }
+        return height;
+    }
 
     @Definition(id = "fluidTop", local = @Local(type = double.class, name = "fluidTop"))
     @Definition(id = "box", local = @Local(type = AABB.class, name = "box"))
@@ -47,15 +69,6 @@ public abstract class MixinEntityFluidInteraction {
             return false; // Equates to true due to the negation in the original code
         } else {
             return original;
-        }
-    }
-
-    @Redirect(method = "update(Lnet/minecraft/world/entity/Entity;Ljava/util/function/Predicate;)Z", at = @At(value = "INVOKE", target = "Ljava/lang/Math;max(DD)D"))
-    private double adjustHeightCalculation(double a, double b) {
-        if (ViaFabricPlus.api().targetVersion().olderThanOrEqualTo(ProtocolVersion.v1_12_2)) {
-            return Math.max(a + 0.4, b);
-        } else {
-            return Math.max(a, b);
         }
     }
 

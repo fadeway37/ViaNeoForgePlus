@@ -6,7 +6,6 @@
 
 package com.viaversion.vianeoforgeplus;
 
-import com.viaversion.viafabricplus.features.v1_12_2.FootStepParticle1_12_2;
 import com.viaversion.viafabricplus.ViaFabricPlusImpl;
 import com.viaversion.viafabricplus.util.network.DataCustomPayload;
 import net.neoforged.bus.api.IEventBus;
@@ -28,7 +27,6 @@ public final class ViaNeoForgePlus {
     public ViaNeoForgePlus(final IEventBus modBus, final ModContainer modContainer) {
         final IConfigScreenFactory configScreenFactory = (container, parent) -> ViaFabricPlusImpl.impl().screens().viaFabricPlusScreen().get(parent);
         modContainer.registerExtensionPoint(IConfigScreenFactory.class, configScreenFactory);
-        FootStepParticle1_12_2.register(modBus);
         modBus.addListener(DataCustomPayload::registerPayloads);
     }
 

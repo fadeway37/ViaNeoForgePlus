@@ -5,7 +5,7 @@ param(
     [string]$InstalledClient = (Join-Path $PSScriptRoot '../../vianeoforgeplus-test-26.3-26.3.0.38-beta/standalone'),
     [string]$JavaHome = $env:JAVA_HOME,
     [ValidateSet('core', 'bedrock')][string]$Profile = 'core',
-    [string]$CoreJar = (Join-Path $PSScriptRoot '../build/libs/ViaNeoForgePlus-5.1.1.jar'),
+    [string]$CoreJar = (Join-Path $PSScriptRoot '../build/libs/ViaNeoForgePlus-5.1.4.jar'),
     [string]$BedrockJar = (Join-Path $PSScriptRoot '../../vianeoforgeplus-bedrock/build/libs/vianeoforgeplus-bedrock-1.0.0.jar'),
     [string]$AssetCache = '',
     [string]$LibraryCache = '',
@@ -111,7 +111,7 @@ foreach ($object in $objects) {
 Write-Host "Verified $($classPath.Count) classpath artifacts and $($objects.Count) asset objects."
 
 # Copy only the requested artifacts. Never sync/delete a user's mods.
-Copy-Item -LiteralPath $CoreJar -Destination (Join-Path $gameDir 'mods/ViaNeoForgePlus-5.1.1.jar')
+Copy-Item -LiteralPath $CoreJar -Destination (Join-Path $gameDir 'mods/ViaNeoForgePlus-5.1.4.jar')
 if ($Profile -eq 'bedrock') {
     Copy-Item -LiteralPath $BedrockJar -Destination (Join-Path $gameDir 'mods/vianeoforgeplus-bedrock-1.0.0.jar')
 }
@@ -120,7 +120,7 @@ $substitutions = @{
     clientid = '0'; auth_xuid = '0'; version_name = $neo.id; version_type = 'release'
     game_directory = $gameDir; assets_root = $assetsDir; assets_index_name = $vanilla.assetIndex.id
     natives_directory = $nativeDir; library_directory = $libraryDir; classpath = ($classPath -join ';')
-    launcher_name = 'ViaNeoForgePlus-Regression'; launcher_version = '5.1.1'
+    launcher_name = 'ViaNeoForgePlus-Regression'; launcher_version = '5.1.4'
 }
 function Expand-Arguments($Entries) {
     foreach ($entry in $Entries) {

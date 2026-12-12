@@ -145,10 +145,10 @@ neoForge {
 }
 
 dependencies {
-    add("embedded", "com.viaversion:viaversion-common:5.12.1-20260927.122410-10")
-    add("embedded", "com.viaversion:viabackwards-common:5.12.1-20260925.130410-7")
-    add("embedded", "com.viaversion:viaaprilfools-common:4.2.3")
-    add("embedded", "net.raphimc:ViaLegacy:3.1.0")
+    add("embedded", "com.viaversion:viaversion-common:5.12.3")
+    add("embedded", "com.viaversion:viabackwards-common:5.12.3")
+    add("embedded", "com.viaversion:viaaprilfools-common:4.2.4")
+    add("embedded", "net.raphimc:ViaLegacy:3.1.1-SNAPSHOT")
 
     add("embedded", "net.lenni0451:Reflect:1.6.4")
     add("embedded", "de.florianreuth:classic4j:2.3.1")

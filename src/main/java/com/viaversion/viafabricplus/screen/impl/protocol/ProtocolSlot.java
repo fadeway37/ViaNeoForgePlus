@@ -21,6 +21,7 @@
 
 package com.viaversion.viafabricplus.screen.impl.protocol;
 
+import com.viaversion.viafabricplus.ViaFabricPlusImpl;
 import com.viaversion.viafabricplus.api.protocoltranslator.ProtocolTranslation;
 import com.viaversion.viafabricplus.screen.base.VFPScreen;
 import com.viaversion.viafabricplus.screen.base.list.VFPListEntry;
@@ -28,28 +29,35 @@ import com.viaversion.viaversion.api.protocol.version.ProtocolVersion;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.AbstractWidget;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.resources.model.sprite.SpriteId;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.util.CommonColors;
 import org.jetbrains.annotations.Nullable;
 import org.jspecify.annotations.NonNull;
 
 public final class ProtocolSlot extends VFPListEntry {
 
-    private static final Identifier AUTO_DETECT_ICON = Identifier.withDefaultNamespace("textures/item/spyglass.png");
+    private static final SpriteId AUTO_DETECT_ICON = ProtocolVersionMetadata.sprite("item/spyglass");
 
     private static final int ICON_SIZE = 16;
     private static final int TEXT_OFFSET = SLOT_MARGIN + ICON_SIZE + SLOT_MARGIN;
+    private static final int STAR_AREA = SLOT_MARGIN + ICON_SIZE + SLOT_MARGIN; // Mirrors the icon on the left side
+
+    private static final String STAR = "★";
+    private static final int FAVORITE_COLOR = 0xFFFFAA00;
+    private static final int NO_FAVORITE_COLOR = 0xFF555555;
 
     private static final int SELECTED_COLOR = VFPScreen.ACCENT_COLOR;
     private static final int SELECTED_BACKGROUND_COLOR = 0x4058A6FF; // ACCENT_COLOR at 25% opacity
     private static final int SUBTITLE_COLOR = 0xFFAAAAAA;
-    private static final int DISABLED_COLOR = 0xFF808080;
 
     private final ProtocolVersion protocolVersion;
     private final AbstractProtocolSelectionScreen screen;
     private final @Nullable ProtocolVersionMetadata metadata;
-    private final Identifier icon;
+    private final SpriteId icon;
 
     public ProtocolSlot(final ProtocolVersion protocolVersion, final AbstractProtocolSelectionScreen screen) {
         this.protocolVersion = protocolVersion;
@@ -58,7 +66,7 @@ public final class ProtocolSlot extends VFPListEntry {
         this.icon = resolveIcon(protocolVersion);
     }
 
-    private static Identifier resolveIcon(final ProtocolVersion protocolVersion) {
+    private static SpriteId resolveIcon(final ProtocolVersion protocolVersion) {
         // Auto Detect is no Minecraft version and therefore has no metadata to take an icon from
         if (protocolVersion == ProtocolTranslation.AUTO_DETECT_VERSION) {
             return AUTO_DETECT_ICON;
@@ -70,6 +78,18 @@ public final class ProtocolSlot extends VFPListEntry {
     @Override
     public @NonNull Component getNarration() {
         return Component.nullToEmpty(this.protocolVersion.getName());
+    }
+
+    @Override
+    public boolean mouseClicked(final MouseButtonEvent click, final boolean doubled) {
+        if (click.x() < this.getContentRight() - STAR_AREA) {
+            return super.mouseClicked(click, doubled);
+        }
+
+        this.screen.toggleFavorite(this.protocolVersion);
+        AbstractWidget.playButtonClickSound(Minecraft.getInstance().getSoundManager());
+        // Not taking focus as unfavoriting removes this entry from the favorites list it may be part of
+        return false;
     }
 
     @Override
@@ -87,19 +107,23 @@ public final class ProtocolSlot extends VFPListEntry {
             context.fill(0, 0, entryWidth, entryHeight, SELECTED_BACKGROUND_COLOR);
         }
 
-        context.blit(RenderPipelines.GUI_TEXTURED, this.icon, SLOT_MARGIN, (entryHeight - ICON_SIZE) / 2, 0, 0, ICON_SIZE, ICON_SIZE, ICON_SIZE, ICON_SIZE);
+        context.blitSprite(RenderPipelines.GUI_TEXTURED, context.getSprite(this.icon), SLOT_MARGIN, (entryHeight - ICON_SIZE) / 2, ICON_SIZE, ICON_SIZE);
 
         final Font font = Minecraft.getInstance().font;
-        final int nameColor = !selectable ? DISABLED_COLOR : selected ? SELECTED_COLOR : -1;
+        final int nameColor = !selectable ? CommonColors.GRAY : selected ? SELECTED_COLOR : -1;
         final int centeredY = entryHeight / 2 - font.lineHeight / 2;
+
+        final int starColor = ViaFabricPlusImpl.impl().settings().isFavorite(this.protocolVersion) ? FAVORITE_COLOR : NO_FAVORITE_COLOR;
+        context.text(font, STAR, entryWidth - STAR_AREA + (STAR_AREA - font.width(STAR)) / 2, centeredY, starColor);
+
         if (this.metadata == null) {
             context.text(font, this.protocolVersion.getName(), TEXT_OFFSET, centeredY, nameColor);
             return;
         }
 
-        final int subtitleColor = !selectable ? DISABLED_COLOR : SUBTITLE_COLOR;
+        final int subtitleColor = !selectable ? CommonColors.GRAY : SUBTITLE_COLOR;
         final Component releaseDate = this.metadata.formattedReleaseDate();
-        final int releaseDateX = entryWidth - font.width(releaseDate) - SLOT_MARGIN;
+        final int releaseDateX = entryWidth - STAR_AREA - font.width(releaseDate);
         context.text(font, releaseDate, releaseDateX, centeredY, subtitleColor);
 
         if (this.metadata.title() == null) {

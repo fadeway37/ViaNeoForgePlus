@@ -51,7 +51,7 @@ public abstract class MixinJoinMultiplayerScreen extends Screen {
             if (viaFabricPlus$button == null) {
                 viaFabricPlus$button = Button
                     .builder(Component.nullToEmpty("ViaNeoForgePlus"), _ -> ViaFabricPlus.api().screens().openViaFabricPlusScreen(this))
-                    .size(110, 20)
+                    .size(110, Button.DEFAULT_HEIGHT)
                     .build();
                 this.addRenderableWidget(viaFabricPlus$button);
             }

@@ -87,8 +87,6 @@ public final class ViaFabricPlusImpl implements ViaFabricPlusAPI, ViaFabricPlusE
     @Override
     public void onPostRegistryLoading() {
         FeaturesLoading.onPostRegistryLoading();
-        // NeoForge freezes its deferred registries before this phase. Initialize
-        // the legacy particle ID before Via's asynchronous mappings access it.
         this.loadingFuture = this.protocolTranslation.init(this.path);
     }
 

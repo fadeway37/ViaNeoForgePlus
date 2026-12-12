@@ -19,34 +19,27 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-package com.viaversion.viafabricplus.injection.mixin.features.v26_2;
+package com.viaversion.viafabricplus.injection.mixin.features.v1_13_2.movement;
 
 import com.viaversion.viafabricplus.ViaFabricPlus;
 import com.viaversion.viaversion.api.protocol.version.ProtocolVersion;
-import net.minecraft.client.renderer.LevelEventHandler;
 import net.minecraft.core.BlockPos;
-import net.minecraft.world.level.block.LevelEvent;
+import net.minecraft.world.entity.EntityFluidInteraction;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.material.FluidState;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.Redirect;
 
-@Mixin(LevelEventHandler.class)
-public abstract class MixinLevelEventHandler {
+@Mixin(EntityFluidInteraction.class)
+public abstract class MixinEntityFluidInteraction {
 
-    @Shadow
-    public abstract void levelEvent(int eventType, BlockPos pos, int data);
-
-    @Inject(method = "levelEvent", at = @At("HEAD"))
-    private void playPotionSplashSound(int eventType, BlockPos pos, int data, CallbackInfo ci) {
-        // 26.3 servers send the splash sound as a separate level event, older servers relied on the particle event playing it
-        if (ViaFabricPlus.api().targetVersion().olderThanOrEqualTo(ProtocolVersion.v26_2)) {
-            if (eventType == LevelEvent.PARTICLES_SPELL_POTION_SPLASH) {
-                this.levelEvent(LevelEvent.SOUND_SPELL_POTION_SPLASH, pos, data);
-            } else if (eventType == LevelEvent.PARTICLES_INSTANT_POTION_SPLASH) {
-                this.levelEvent(LevelEvent.SOUND_INSTANT_POTION_SPLASH, pos, data);
-            }
+    @Redirect(method = "update(Lnet/minecraft/world/entity/Entity;Ljava/util/function/Predicate;)Z", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/material/FluidState;getHeight(Lnet/minecraft/world/level/BlockGetter;Lnet/minecraft/core/BlockPos;)F"))
+    private float useOwnHeight(FluidState instance, BlockGetter level, BlockPos pos) {
+        if (ViaFabricPlus.api().targetVersion().olderThanOrEqualTo(ProtocolVersion.v1_13_2)) {
+            return instance.getOwnHeight();
+        } else {
+            return instance.getHeight(level, pos);
         }
     }
 
