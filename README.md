@@ -25,26 +25,24 @@ network traffic and adjusts movement, interactions and rendering to match the se
 Install the mod on the client only. Protocol selection applies to multiplayer and does not convert singleplayer
 worlds or resource packs. Use resource packs made for your client version.
 
-### Supported client versions
+### Supported Client versions
 
-Each build targets one Minecraft version. For older clients, use a build for the matching branch.
+| **Version**                  | **Feature Updates** | **Bug Fixes** |
+|------------------------------|---------------------|---------------|
+| Minecraft 26.4.1             | Yes                 | Yes           |
+| Minecraft 26.3               | No                  | Yes           |
+| Minecraft 26.2 *(and older)* | No                  | No            |
 
-| Minecraft client | Feature updates | Bug fixes |
-| --- | --- | --- |
-| 26.3 | Yes | Yes |
-| 26.2 | No | Yes |
-| 26.1.x and older | No | No |
+### Supported Server versions
 
-### Supported server versions
+- Release (1.0.0–26.4.1*)
+- Beta (b1.0 – b1.8.1)
+- Alpha (a1.0.15 – a1.2.6)
+- Classic (c0.0.15 – c0.30 including [CPE](https://wiki.vg/Classic_Protocol_Extension))
+- April Fools (3D Shareware, 20w14infinite, 25w14craftmine)
+- Combat Snapshots (Combat Test 8c)
 
-- Release: 1.0.0–26.3
-- Beta: b1.0–b1.8.1
-- Alpha: a1.0.15–a1.2.6
-- Classic: c0.0.15–c0.30, including Classic Protocol Extensions (CPE)
-- April Fools: 3D Shareware, 20w14infinite and 25w14craftmine
-- Combat snapshots: Combat Test 8c
-
-See [ViaVersion's snapshot policy](https://github.com/ViaVersion/ViaVersion#snapshot-support) for new releases.
+*[Support for new Mojang releases is usually added within a few days](https://github.com/ViaVersion/ViaVersion#snapshot-support)
 
 ## Bedrock Edition
 
