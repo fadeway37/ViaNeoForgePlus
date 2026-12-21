@@ -1,9 +1,9 @@
 /*
  * This file is part of ViaFabricPlus - https://github.com/ViaVersion/ViaFabricPlus
- * Copyright (C) 2021-2026 the original authors
+ * Copyright (C) 2021-2027 the original authors
  *                         - Florian Reuth <git@florianreuth.de>
  *                         - RK_01/RaphiMC
- * Copyright (C) 2023-2026 ViaVersion and contributors
+ * Copyright (C) 2023-2027 ViaVersion and contributors
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -32,9 +32,9 @@ import org.spongepowered.asm.mixin.injection.Redirect;
 @Mixin(ClientHandshakePacketListenerImpl.class)
 public abstract class MixinClientHandshakePacketListenerImpl {
 
-    @Redirect(method = "handleCompression", at = @At(value = "INVOKE", target = "Lnet/minecraft/network/Connection;setupCompression(IZ)V"))
+    @Redirect(method = "applyInboundConnectionOptions", at = @At(value = "INVOKE", target = "Lnet/minecraft/network/Connection;setupInboundCompression(IZ)V"))
     private void pre1_17_1CompressionBehaviour(Connection instance, int threshold, boolean validateDecompressed) {
-        instance.setupCompression(threshold, ViaFabricPlus.api().targetVersion().olderThanOrEqualTo(ProtocolVersion.v1_17));
+        instance.setupInboundCompression(threshold, ViaFabricPlus.api().targetVersion().olderThanOrEqualTo(ProtocolVersion.v1_17));
     }
 
 }

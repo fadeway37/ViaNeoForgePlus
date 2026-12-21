@@ -2,10 +2,10 @@
 # Uses an offline test identity; never reads launcher accounts.
 [CmdletBinding()]
 param(
-    [string]$InstalledClient = (Join-Path $PSScriptRoot '../../vianeoforgeplus-test-26.3-26.3.0.38-beta/standalone'),
+    [string]$InstalledClient = '',
     [string]$JavaHome = $env:JAVA_HOME,
     [ValidateSet('core', 'bedrock')][string]$Profile = 'core',
-    [string]$CoreJar = (Join-Path $PSScriptRoot '../build/libs/ViaNeoForgePlus-5.1.4.jar'),
+    [string]$CoreJar = '',
     [string]$BedrockJar = (Join-Path $PSScriptRoot '../../vianeoforgeplus-bedrock/build/libs/vianeoforgeplus-bedrock-1.0.0.jar'),
     [string]$AssetCache = '',
     [string]$LibraryCache = '',
@@ -22,11 +22,17 @@ if (!$JavaHome -or !(Test-Path -LiteralPath (Join-Path $JavaHome 'bin/java.exe')
 if ($Server -and $Server -notmatch '^127\.0\.0\.1:\d{1,5}$') {
     throw 'This offline regression launcher only accepts a loopback test server.'
 }
+$versions = ConvertFrom-StringData (Get-Content -LiteralPath (Join-Path $PSScriptRoot '../gradle.properties') -Raw)
+$mcVersion = $versions.minecraft_version
+$neoVersion = $versions.neoforge_version
+$modVersion = $versions.project_version
+if (!$InstalledClient) { $InstalledClient = Join-Path $PSScriptRoot "../../vianeoforgeplus-test-$mcVersion-$neoVersion/standalone" }
+if (!$CoreJar) { $CoreJar = Join-Path $PSScriptRoot "../build/libs/ViaNeoForgePlus-$modVersion.jar" }
 $clientRoot = (Resolve-Path -LiteralPath $InstalledClient).Path
-$vanilla = Get-Content -LiteralPath (Join-Path $clientRoot 'versions/26.3/26.3.json') -Raw | ConvertFrom-Json -AsHashtable
-$neo = Get-Content -LiteralPath (Join-Path $clientRoot 'versions/neoforge-26.3.0.38-beta/neoforge-26.3.0.38-beta.json') -Raw | ConvertFrom-Json -AsHashtable
-if ($vanilla.id -ne '26.3' -or $neo.id -ne 'neoforge-26.3.0.38-beta' -or $neo.inheritsFrom -ne $vanilla.id) {
-    throw 'Expected the official Minecraft 26.3 / NeoForge 26.3.0.38-beta installation.'
+$vanilla = Get-Content -LiteralPath (Join-Path $clientRoot "versions/$mcVersion/$mcVersion.json") -Raw | ConvertFrom-Json -AsHashtable
+$neo = Get-Content -LiteralPath (Join-Path $clientRoot "versions/neoforge-$neoVersion/neoforge-$neoVersion.json") -Raw | ConvertFrom-Json -AsHashtable
+if ($vanilla.id -ne $mcVersion -or $neo.id -ne "neoforge-$neoVersion" -or $neo.inheritsFrom -ne $vanilla.id) {
+    throw "Expected the official Minecraft $mcVersion / NeoForge $neoVersion installation."
 }
 $gameDir = Join-Path $clientRoot "instances/$Profile"
 $assetsDir = Join-Path $clientRoot 'assets'
@@ -95,7 +101,7 @@ foreach ($lib in $libraries.Values) {
     Receive-VerifiedFile $artifact.url $destination $artifact.sha1 $cached
     $classPath.Add($destination)
 }
-$clientJar = Join-Path $clientRoot 'versions/26.3/26.3.jar'
+$clientJar = Join-Path $clientRoot "versions/$mcVersion/$mcVersion.jar"
 Receive-VerifiedFile $vanilla.downloads.client.url $clientJar $vanilla.downloads.client.sha1
 $classPath.Add($clientJar)
 $assetIndexFile = Join-Path $assetsDir "indexes/$($vanilla.assetIndex.id).json"
@@ -111,7 +117,7 @@ foreach ($object in $objects) {
 Write-Host "Verified $($classPath.Count) classpath artifacts and $($objects.Count) asset objects."
 
 # Copy only the requested artifacts. Never sync/delete a user's mods.
-Copy-Item -LiteralPath $CoreJar -Destination (Join-Path $gameDir 'mods/ViaNeoForgePlus-5.1.4.jar')
+Copy-Item -LiteralPath $CoreJar -Destination (Join-Path $gameDir "mods/ViaNeoForgePlus-$modVersion.jar")
 if ($Profile -eq 'bedrock') {
     Copy-Item -LiteralPath $BedrockJar -Destination (Join-Path $gameDir 'mods/vianeoforgeplus-bedrock-1.0.0.jar')
 }
@@ -120,7 +126,7 @@ $substitutions = @{
     clientid = '0'; auth_xuid = '0'; version_name = $neo.id; version_type = 'release'
     game_directory = $gameDir; assets_root = $assetsDir; assets_index_name = $vanilla.assetIndex.id
     natives_directory = $nativeDir; library_directory = $libraryDir; classpath = ($classPath -join ';')
-    launcher_name = 'ViaNeoForgePlus-Regression'; launcher_version = '5.1.4'
+    launcher_name = 'ViaNeoForgePlus-Regression'; launcher_version = $modVersion
 }
 function Expand-Arguments($Entries) {
     foreach ($entry in $Entries) {
@@ -145,7 +151,7 @@ if ($Server) { $launchArgs += @('--quickPlayMultiplayer', $Server) }
 $argFile = Join-Path $gameDir 'launch.args'
 $escapedArgs = $launchArgs | ForEach-Object { '"' + $_.Replace('\', '\\').Replace('"', '\"') + '"' }
 [IO.File]::WriteAllLines($argFile, $escapedArgs, [Text.UTF8Encoding]::new($false))
-Write-Host "Ready: $gameDir (Minecraft 26.3 / NeoForge 26.3.0.38-beta / $Profile)"
+Write-Host "Ready: $gameDir (Minecraft $mcVersion / NeoForge $neoVersion / $Profile)"
 if ($PrepareOnly) { return }
 Push-Location $gameDir
 try {

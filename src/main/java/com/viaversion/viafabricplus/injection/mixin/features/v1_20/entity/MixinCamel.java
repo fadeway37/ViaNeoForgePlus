@@ -1,9 +1,9 @@
 /*
  * This file is part of ViaFabricPlus - https://github.com/ViaVersion/ViaFabricPlus
- * Copyright (C) 2021-2026 the original authors
+ * Copyright (C) 2021-2027 the original authors
  *                         - Florian Reuth <git@florianreuth.de>
  *                         - RK_01/RaphiMC
- * Copyright (C) 2023-2026 ViaVersion and contributors
+ * Copyright (C) 2023-2027 ViaVersion and contributors
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -62,7 +62,7 @@ public abstract class MixinCamel extends AbstractHorse {
         final float passengerYaw = passenger.getYRot();
 
         final float deltaDegrees = Mth.wrapDegrees(passengerYaw - this.getYRot());
-        final float clampedDelta = Mth.clamp(deltaDegrees, -160.0F, 160.0F);
+        final float clampedDelta = Math.clamp(deltaDegrees, -160.0F, 160.0F);
         passenger.yRotO += clampedDelta - deltaDegrees;
 
         final float newYaw = passengerYaw + clampedDelta - deltaDegrees;

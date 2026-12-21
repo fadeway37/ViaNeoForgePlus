@@ -1,9 +1,9 @@
 /*
  * This file is part of ViaFabricPlus - https://github.com/ViaVersion/ViaFabricPlus
- * Copyright (C) 2021-2026 the original authors
+ * Copyright (C) 2021-2027 the original authors
  *                         - Florian Reuth <git@florianreuth.de>
  *                         - RK_01/RaphiMC
- * Copyright (C) 2023-2026 ViaVersion and contributors
+ * Copyright (C) 2023-2027 ViaVersion and contributors
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -89,7 +89,7 @@ public abstract class MixinItemStack {
                 final int lvl = enchantment.getIntOr("lvl", 0);
                 if (registryLookup != null) {
                     final Optional<Holder.Reference<Enchantment>> v = registryLookup.lookupOrThrow(Registries.ENCHANTMENT).get(e);
-                    v.ifPresent(enchantmentReference -> tooltip.accept(Enchantment.getFullname(enchantmentReference, Mth.clamp(lvl, Short.MIN_VALUE, Short.MAX_VALUE))));
+                    v.ifPresent(enchantmentReference -> tooltip.accept(Enchantment.getFullname(enchantmentReference, Math.clamp(lvl, Short.MIN_VALUE, Short.MAX_VALUE))));
                 }
             });
         }

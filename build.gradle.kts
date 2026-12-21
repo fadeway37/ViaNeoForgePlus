@@ -90,7 +90,9 @@ val prepareProductionRun = tasks.register<Copy>("prepareProductionRun") {
     into(layout.projectDirectory.dir("run/production/mods"))
 }
 val freshClientDirectory = layout.projectDirectory.dir(
-    providers.gradleProperty("clientDirectory").getOrElse("../vianeoforgeplus-test-26.3-26.3.0.38-beta/core")
+    providers.gradleProperty("clientDirectory").getOrElse(
+        "../vianeoforgeplus-test-${property("minecraft_version")}-${property("neoforge_version")}/core"
+    )
 )
 val prepareFreshClient = tasks.register<Copy>("prepareFreshClient") {
     dependsOn(tasks.named("jar"))
@@ -145,9 +147,9 @@ neoForge {
 }
 
 dependencies {
-    add("embedded", "com.viaversion:viaversion-common:5.12.3")
-    add("embedded", "com.viaversion:viabackwards-common:5.12.3")
-    add("embedded", "com.viaversion:viaaprilfools-common:4.2.4")
+    add("embedded", "com.viaversion:viaversion-common:5.13.3-20261217.202112-1")
+    add("embedded", "com.viaversion:viabackwards-common:5.13.2")
+    add("embedded", "com.viaversion:viaaprilfools-common:4.3.0")
     add("embedded", "net.raphimc:ViaLegacy:3.1.1-SNAPSHOT")
 
     add("embedded", "net.lenni0451:Reflect:1.6.4")

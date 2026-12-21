@@ -1,9 +1,9 @@
 /*
  * This file is part of ViaFabricPlus - https://github.com/ViaVersion/ViaFabricPlus
- * Copyright (C) 2021-2026 the original authors
+ * Copyright (C) 2021-2027 the original authors
  *                         - Florian Reuth <git@florianreuth.de>
  *                         - RK_01/RaphiMC
- * Copyright (C) 2023-2026 ViaVersion and contributors
+ * Copyright (C) 2023-2027 ViaVersion and contributors
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -49,11 +49,10 @@ public abstract class MixinBlockTransformer {
         }
     }
 
-    @Inject(method = "transformBlock", at = @At("HEAD"), cancellable = true)
-    private void douseCampfires(UseOnContext context, CallbackInfoReturnable<InteractionResult> cir) {
+    @Inject(method = "transformBlock(Lnet/minecraft/world/item/context/UseOnContext;Lnet/minecraft/core/Holder;)Lnet/minecraft/world/InteractionResult;", at = @At("HEAD"), cancellable = true)
+    private void douseCampfires(UseOnContext context, Holder<BlockTransformer> transformer, CallbackInfoReturnable<InteractionResult> cir) {
         // 26.2 doused campfires in ShovelItem#useOn and left the block change to the server
         if (ViaFabricPlus.api().targetVersion().olderThanOrEqualTo(ProtocolVersion.v26_2) && context.getClickedFace() != Direction.DOWN) {
-            final Holder<BlockTransformer> transformer = context.getItemInHand().get(DataComponents.BLOCK_TRANSFORMER);
             final BlockState state = context.getLevel().getBlockState(context.getClickedPos());
             if (transformer != null && transformer.is(BlockTransformers.SHOVEL) && state.getBlock() instanceof CampfireBlock && state.getValue(CampfireBlock.LIT)) {
                 CampfireBlock.douse(context.getPlayer(), context.getLevel(), context.getClickedPos(), state);

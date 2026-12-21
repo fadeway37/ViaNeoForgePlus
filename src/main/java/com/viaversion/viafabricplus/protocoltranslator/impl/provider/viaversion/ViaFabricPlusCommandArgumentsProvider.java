@@ -1,9 +1,9 @@
 /*
  * This file is part of ViaFabricPlus - https://github.com/ViaVersion/ViaFabricPlus
- * Copyright (C) 2021-2026 the original authors
+ * Copyright (C) 2021-2027 the original authors
  *                         - Florian Reuth <git@florianreuth.de>
  *                         - RK_01/RaphiMC
- * Copyright (C) 2023-2026 ViaVersion and contributors
+ * Copyright (C) 2023-2027 ViaVersion and contributors
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -27,7 +27,6 @@ import java.util.Collections;
 import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientPacketListener;
-import net.minecraft.network.chat.SignableCommand;
 
 public final class ViaFabricPlusCommandArgumentsProvider extends SignableCommandArgumentsProvider {
 
@@ -36,8 +35,7 @@ public final class ViaFabricPlusCommandArgumentsProvider extends SignableCommand
         final ClientPacketListener network = Minecraft.getInstance().getConnection();
 
         if (network != null) {
-            return SignableCommand.of(
-                    network.getCommands().parse(command, network.getSuggestionsProvider())).
+            return network.commandSuggestions().parse(command, network.getSuggestionsProvider()).signables().
                 arguments().stream().
                 map(function -> new Pair<>(function.name(), function.value())).
                 toList();

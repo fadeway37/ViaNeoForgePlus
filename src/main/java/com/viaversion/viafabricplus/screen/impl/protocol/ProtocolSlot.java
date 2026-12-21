@@ -1,9 +1,9 @@
 /*
  * This file is part of ViaFabricPlus - https://github.com/ViaVersion/ViaFabricPlus
- * Copyright (C) 2021-2026 the original authors
+ * Copyright (C) 2021-2027 the original authors
  *                         - Florian Reuth <git@florianreuth.de>
  *                         - RK_01/RaphiMC
- * Copyright (C) 2023-2026 ViaVersion and contributors
+ * Copyright (C) 2023-2027 ViaVersion and contributors
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -29,9 +29,9 @@ import com.viaversion.viaversion.api.protocol.version.ProtocolVersion;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.resources.model.sprite.SpriteId;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.CommonColors;
@@ -107,7 +107,7 @@ public final class ProtocolSlot extends VFPListEntry {
             context.fill(0, 0, entryWidth, entryHeight, SELECTED_BACKGROUND_COLOR);
         }
 
-        context.blitSprite(RenderPipelines.GUI_TEXTURED, context.getSprite(this.icon), SLOT_MARGIN, (entryHeight - ICON_SIZE) / 2, ICON_SIZE, ICON_SIZE);
+        context.blitSprite(GuiPipeline.TEXTURED, context.getSprite(this.icon), SLOT_MARGIN, (entryHeight - ICON_SIZE) / 2, ICON_SIZE, ICON_SIZE);
 
         final Font font = Minecraft.getInstance().font;
         final int nameColor = !selectable ? CommonColors.GRAY : selected ? SELECTED_COLOR : -1;

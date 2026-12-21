@@ -1,9 +1,9 @@
 /*
  * This file is part of ViaFabricPlus - https://github.com/ViaVersion/ViaFabricPlus
- * Copyright (C) 2021-2026 the original authors
+ * Copyright (C) 2021-2027 the original authors
  *                         - Florian Reuth <git@florianreuth.de>
  *                         - RK_01/RaphiMC
- * Copyright (C) 2023-2026 ViaVersion and contributors
+ * Copyright (C) 2023-2027 ViaVersion and contributors
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -83,7 +83,7 @@ public abstract class MixinCommandSuggestions {
     }
 
     @Inject(method = "extractRenderState", at = @At("HEAD"))
-    private void clearMessages(GuiGraphicsExtractor graphics, int mouseX, int mouseY, CallbackInfo ci) {
+    private void clearMessages(GuiGraphicsExtractor graphics, CallbackInfo ci) {
         if (this.viaFabricPlus$cancelTabComplete()) {
             this.commandUsage.clear();
         }

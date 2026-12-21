@@ -1,9 +1,9 @@
 /*
  * This file is part of ViaFabricPlus - https://github.com/ViaVersion/ViaFabricPlus
- * Copyright (C) 2021-2026 the original authors
+ * Copyright (C) 2021-2027 the original authors
  *                         - Florian Reuth <git@florianreuth.de>
  *                         - RK_01/RaphiMC
- * Copyright (C) 2023-2026 ViaVersion and contributors
+ * Copyright (C) 2023-2027 ViaVersion and contributors
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -39,6 +39,8 @@ import java.nio.file.Path;
 import java.util.concurrent.CompletableFuture;
 import net.neoforged.fml.loading.FMLLoader;
 import net.neoforged.fml.loading.FMLPaths;
+import net.neoforged.neoforge.client.event.ClientResourceLoadFinishedEvent;
+import net.neoforged.neoforge.common.NeoForge;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -97,7 +99,12 @@ public final class ViaFabricPlusImpl implements ViaFabricPlusAPI, ViaFabricPlusE
 
         FeaturesLoading.onPostGameLoading();
         this.loadingFuture.join();
-        this.settings.postInit();
+        // Auto Detect is saved by its localized name, so restore it after the language files load.
+        NeoForge.EVENT_BUS.addListener((ClientResourceLoadFinishedEvent event) -> {
+            if (event.isInitial()) {
+                this.settings.postInit();
+            }
+        });
     }
 
     @Override

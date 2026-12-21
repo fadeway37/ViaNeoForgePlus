@@ -1,9 +1,9 @@
 /*
  * This file is part of ViaFabricPlus - https://github.com/ViaVersion/ViaFabricPlus
- * Copyright (C) 2021-2026 the original authors
+ * Copyright (C) 2021-2027 the original authors
  *                         - Florian Reuth <git@florianreuth.de>
  *                         - RK_01/RaphiMC
- * Copyright (C) 2023-2026 ViaVersion and contributors
+ * Copyright (C) 2023-2027 ViaVersion and contributors
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -42,7 +42,7 @@ public abstract class MixinLevelLoadingScreen extends Screen {
     }
 
     @Inject(method = "extractRenderState", at = @At("RETURN"))
-    private void renderClassicProgress(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a, CallbackInfo ci) {
+    private void renderClassicProgress(GuiGraphicsExtractor graphics, CallbackInfo ci) {
         final UserConnection connection = ViaFabricPlus.api().userConnection();
         if (connection != null) {
             final ClassicProgressStorage storage = connection.get(ClassicProgressStorage.class);

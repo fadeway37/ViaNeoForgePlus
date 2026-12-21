@@ -1,9 +1,9 @@
 /*
  * This file is part of ViaFabricPlus - https://github.com/ViaVersion/ViaFabricPlus
- * Copyright (C) 2021-2026 the original authors
+ * Copyright (C) 2021-2027 the original authors
  *                         - Florian Reuth <git@florianreuth.de>
  *                         - RK_01/RaphiMC
- * Copyright (C) 2023-2026 ViaVersion and contributors
+ * Copyright (C) 2023-2027 ViaVersion and contributors
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -264,7 +264,7 @@ public abstract class MixinAbstractBoat extends VehicleEntity implements IAbstra
                 final double deltaX = this.xo - this.getX();
                 final double deltaZ = this.zo - this.getZ();
                 if (deltaX * deltaX + deltaZ * deltaZ > 0.001D) {
-                    final double yawDelta = Mth.clamp(Mth.wrapDegrees((Mth.atan2(deltaZ, deltaX) * 180 / Math.PI) - this.getYRot()), -20, 20);
+                    final double yawDelta = Math.clamp(Mth.wrapDegrees((Mth.atan2(deltaZ, deltaX) * 180 / Math.PI) - this.getYRot()), -20, 20);
                     this.setYRot((float) (this.getYRot() + yawDelta));
                 }
             }
@@ -280,10 +280,10 @@ public abstract class MixinAbstractBoat extends VehicleEntity implements IAbstra
     }
 
     @Inject(method = "checkFallDamage", at = @At("HEAD"), cancellable = true)
-    private void fall1_8(double ya, boolean onGround, BlockState onState, BlockPos pos, CallbackInfo ci) {
+    private void fall1_8(boolean onGround, BlockState onState, BlockPos pos, CallbackInfo ci) {
         if (ViaFabricPlus.api().targetVersion().olderThanOrEqualTo(LegacyProtocolVersion.r1_6_4)) {
             ci.cancel();
-            super.checkFallDamage(ya, onGround, onState, pos);
+            super.checkFallDamage(onGround, onState, pos);
         } else if (ViaFabricPlus.api().targetVersion().olderThanOrEqualTo(ProtocolVersion.v1_8)) {
             this.status = Boat.Status.ON_LAND;
         }

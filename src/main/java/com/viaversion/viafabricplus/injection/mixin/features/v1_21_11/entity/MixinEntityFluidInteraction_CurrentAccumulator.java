@@ -1,9 +1,9 @@
 /*
  * This file is part of ViaFabricPlus - https://github.com/ViaVersion/ViaFabricPlus
- * Copyright (C) 2021-2026 the original authors
+ * Copyright (C) 2021-2027 the original authors
  *                         - Florian Reuth <git@florianreuth.de>
  *                         - RK_01/RaphiMC
- * Copyright (C) 2023-2026 ViaVersion and contributors
+ * Copyright (C) 2023-2027 ViaVersion and contributors
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -34,7 +34,7 @@ import org.spongepowered.asm.mixin.injection.Redirect;
 @Mixin(EntityFluidInteraction.CurrentAccumulator.class)
 public abstract class MixinEntityFluidInteraction_CurrentAccumulator {
 
-    @Redirect(method = "applyTo", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/phys/Vec3;lengthSqr()D"))
+    @Redirect(method = "getImpulse", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/phys/Vec3;lengthSqr()D"))
     private double useLengthInstead(Vec3 instance) {
         if (ViaFabricPlus.api().targetVersion().olderThanOrEqualTo(ProtocolVersion.v1_21_11)) {
             return instance.length();
@@ -43,7 +43,7 @@ public abstract class MixinEntityFluidInteraction_CurrentAccumulator {
         }
     }
 
-    @ModifyConstant(method = "applyTo", constant = @Constant(doubleValue = (double) 1.0E-5F))
+    @ModifyConstant(method = "getImpulse", constant = @Constant(doubleValue = (double) 1.0E-5F))
     private double changeThreshold(double constant) {
         if (ViaFabricPlus.api().targetVersion().olderThanOrEqualTo(ProtocolVersion.v1_21_11)) {
             return 0;

@@ -1,9 +1,9 @@
 /*
  * This file is part of ViaFabricPlus - https://github.com/ViaVersion/ViaFabricPlus
- * Copyright (C) 2021-2026 the original authors
+ * Copyright (C) 2021-2027 the original authors
  *                         - Florian Reuth <git@florianreuth.de>
  *                         - RK_01/RaphiMC
- * Copyright (C) 2023-2026 ViaVersion and contributors
+ * Copyright (C) 2023-2027 ViaVersion and contributors
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -21,7 +21,6 @@
 
 package com.viaversion.viafabricplus.injection.mixin.features.v1_21_4.movement;
 
-import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.viaversion.viafabricplus.ViaFabricPlus;
 import com.viaversion.viaversion.api.protocol.version.ProtocolVersion;
 import net.minecraft.core.BlockPos;
@@ -30,7 +29,9 @@ import net.minecraft.world.level.block.state.BlockState;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Constant;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.ModifyConstant;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(Entity.class)
@@ -39,12 +40,12 @@ public abstract class MixinEntity {
     @Shadow
     public double fallDistance;
 
-    @ModifyExpressionValue(method = "checkFallDamage", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/Entity;isInWater()Z"))
-    private boolean moveFallModification(boolean original) {
-        return ViaFabricPlus.api().targetVersion().olderThanOrEqualTo(ProtocolVersion.v1_21_4) || original;
+    @ModifyConstant(method = "updateFallDistanceAndCheckFallDamage", constant = @Constant(doubleValue = 0.0, ordinal = 0))
+    private double moveFallModification(double constant) {
+        return ViaFabricPlus.api().targetVersion().olderThanOrEqualTo(ProtocolVersion.v1_21_4) ? Double.NEGATIVE_INFINITY : constant;
     }
 
-    @Inject(method = "checkFallDamage", at = @At("TAIL"))
+    @Inject(method = "updateFallDistanceAndCheckFallDamage", at = @At("TAIL"))
     private void applyFallModification(double ya, boolean onGround, BlockState onState, BlockPos pos, CallbackInfo ci) {
         if (ViaFabricPlus.api().targetVersion().olderThanOrEqualTo(ProtocolVersion.v1_21_4) && !onGround && ya < 0.0) {
             this.fallDistance = (float) this.fallDistance - (float) ya;

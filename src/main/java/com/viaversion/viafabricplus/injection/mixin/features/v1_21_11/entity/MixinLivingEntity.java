@@ -1,9 +1,9 @@
 /*
  * This file is part of ViaFabricPlus - https://github.com/ViaVersion/ViaFabricPlus
- * Copyright (C) 2021-2026 the original authors
+ * Copyright (C) 2021-2027 the original authors
  *                         - Florian Reuth <git@florianreuth.de>
  *                         - RK_01/RaphiMC
- * Copyright (C) 2023-2026 ViaVersion and contributors
+ * Copyright (C) 2023-2027 ViaVersion and contributors
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -24,21 +24,26 @@ package com.viaversion.viafabricplus.injection.mixin.features.v1_21_11.entity;
 import com.viaversion.viafabricplus.ViaFabricPlus;
 import com.viaversion.viafabricplus.features.v1_21_11.IEntityFluidInteraction;
 import com.viaversion.viaversion.api.protocol.version.ProtocolVersion;
+import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.level.block.state.BlockState;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Redirect;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(LivingEntity.class)
 public abstract class MixinLivingEntity {
 
-    @Redirect(method = "checkFallDamage", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;updateFluidInteraction()Z"))
-    private boolean ignoreLavaFlowUpdate(LivingEntity instance) {
-        if (ViaFabricPlus.api().targetVersion().olderThanOrEqualTo(ProtocolVersion.v1_21_11)) {
-            ((IEntityFluidInteraction) instance.fluidInteraction).viaFabricPlus$onlyFlowWater(instance::updateFluidInteraction);
-            return false;
-        } else {
-            return instance.updateFluidInteraction();
+    @Inject(method = "checkFallDamage", at = @At("HEAD"))
+    private void addSecondFluidUpdate(boolean onGround, BlockState onState, BlockPos pos, CallbackInfo ci) {
+        final LivingEntity instance = (LivingEntity) (Object) this;
+        if (ViaFabricPlus.api().targetVersion().olderThanOrEqualTo(ProtocolVersion.v26_3) && !instance.isInWater()) {
+            if (ViaFabricPlus.api().targetVersion().olderThanOrEqualTo(ProtocolVersion.v1_21_11)) {
+                ((IEntityFluidInteraction) instance.fluidInteraction).viaFabricPlus$onlyFlowWater(instance::updateFluidInteraction);
+            } else {
+                instance.updateFluidInteraction();
+            }
         }
     }
 

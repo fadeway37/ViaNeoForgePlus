@@ -72,6 +72,7 @@
     "features.v1_10.MixinFlowerPotBlock",
     "features.v1_10.MixinGuiGraphicsExtractor",
     "features.v1_10.MixinPlayer",
+    "features.v1_10.MixinTrapDoorBlock",
     "features.v1_11.MixinEnderEyeItem",
     "features.v1_11.MixinFireworkRocketItem",
     "features.v1_11_1.MixinAvatarRenderer",
@@ -389,6 +390,7 @@
     "features.v1_8.movement.MixinEntity",
     "features.v1_8.movement.MixinLivingEntity",
     "features.v1_8.movement.MixinLocalPlayer",
+    "features.v1_8.movement.MixinMovementTracker",
     "features.v1_8.screen.MixinBrewingStandMenu_FuelSlot",
     "features.v1_8.screen.MixinCommandBlockEditScreen",
     "features.v1_8.screen.MixinInventoryMenu",
@@ -449,7 +451,10 @@
     "features.v26_2.movement.MixinEntity",
     "features.v26_2.movement.MixinEntityFluidInteraction",
     "features.v26_2.movement.MixinLevelReader",
-    "features.v26_2.network.MixinClientPacketListener"
+    "features.v26_2.network.MixinClientPacketListener",
+    "features.v26_3.MixinGui",
+    "features.v26_3.MixinMinecraft",
+    "features.v26_3.movement.MixinEntity"
   ],
   "injectors": {
     "defaultRequire": 1

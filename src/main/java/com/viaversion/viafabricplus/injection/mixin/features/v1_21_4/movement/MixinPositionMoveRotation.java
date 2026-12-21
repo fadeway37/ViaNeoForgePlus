@@ -1,9 +1,9 @@
 /*
  * This file is part of ViaFabricPlus - https://github.com/ViaVersion/ViaFabricPlus
- * Copyright (C) 2021-2026 the original authors
+ * Copyright (C) 2021-2027 the original authors
  *                         - Florian Reuth <git@florianreuth.de>
  *                         - RK_01/RaphiMC
- * Copyright (C) 2023-2026 ViaVersion and contributors
+ * Copyright (C) 2023-2027 ViaVersion and contributors
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -23,7 +23,6 @@ package com.viaversion.viafabricplus.injection.mixin.features.v1_21_4.movement;
 
 import com.viaversion.viafabricplus.ViaFabricPlus;
 import com.viaversion.viaversion.api.protocol.version.ProtocolVersion;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.PositionMoveRotation;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -32,12 +31,12 @@ import org.spongepowered.asm.mixin.injection.Redirect;
 @Mixin(PositionMoveRotation.class)
 public abstract class MixinPositionMoveRotation {
 
-    @Redirect(method = "calculateAbsolute", at = @At(value = "INVOKE", target = "Lnet/minecraft/util/Mth;clamp(FFF)F"))
+    @Redirect(method = "calculateAbsolute", at = @At(value = "INVOKE", target = "Ljava/lang/Math;clamp(FFF)F"))
     private static float uncapPlayerPitchMovement(float value, float min, float max) {
         if (ViaFabricPlus.api().targetVersion().olderThanOrEqualTo(ProtocolVersion.v1_21_4)) {
             return value;
         } else {
-            return Mth.clamp(value, min, max);
+            return Math.clamp(value, min, max);
         }
     }
 

@@ -1,9 +1,9 @@
 /*
  * This file is part of ViaFabricPlus - https://github.com/ViaVersion/ViaFabricPlus
- * Copyright (C) 2021-2026 the original authors
+ * Copyright (C) 2021-2027 the original authors
  *                         - Florian Reuth <git@florianreuth.de>
  *                         - RK_01/RaphiMC
- * Copyright (C) 2023-2026 ViaVersion and contributors
+ * Copyright (C) 2023-2027 ViaVersion and contributors
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -21,38 +21,21 @@
 
 package com.viaversion.viafabricplus.injection.mixin.core.connection;
 
-import com.viaversion.viafabricplus.injection.access.core.IConnection;
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+import com.viaversion.viafabricplus.ViaFabricPlus;
+import com.viaversion.viaversion.api.protocol.version.ProtocolVersion;
 import net.minecraft.client.multiplayer.ClientHandshakePacketListenerImpl;
-import net.minecraft.network.Connection;
-import net.minecraft.network.chat.Component;
-import net.raphimc.vialegacy.api.LegacyProtocolVersion;
-import net.raphimc.vialegacy.protocol.release.r1_6_4tor1_7_2_5.storage.ProtocolMetadataStorage;
-import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-@SuppressWarnings("DataFlowIssue")
 @Mixin(ClientHandshakePacketListenerImpl.class)
 public abstract class MixinClientHandshakePacketListenerImpl {
 
-    @Shadow
-    @Final
-    private Connection connection;
-
-    @Inject(method = "authenticateServer", at = @At("HEAD"), cancellable = true)
-    private void onlyVerifySessionInOnlineMode(String digest, CallbackInfoReturnable<Component> cir) {
-        final IConnection mixinClientConnection = (IConnection) connection;
-        if (mixinClientConnection.viaFabricPlus$getTargetVersion().olderThanOrEqualTo(LegacyProtocolVersion.r1_6_4)) {
-            // We are in the 1.7 -> 1.6 protocol, so we need to skip the joinServer call
-            // if the server is in offline mode, due to the packet changes <-> networking changes
-            // Minecraft's networking code is bad for us.
-            if (!mixinClientConnection.viaFabricPlus$getUserConnection().get(ProtocolMetadataStorage.class).isAuthenticate()) {
-                cir.setReturnValue(null);
-            }
-        }
+    @ModifyExpressionValue(method = "handleKey", at = @At(value = "INVOKE", target = "Lnet/minecraft/WorldVersion;protocolVersion()I"))
+    private int useTargetKeyExchangeVersion(int original) {
+        // 26.4+ servers derive the session keys with their own protocol version, older ones are emulated by ViaVersion using the native version
+        final ProtocolVersion targetVersion = ViaFabricPlus.api().targetVersion();
+        return targetVersion.newerThanOrEqualTo(ProtocolVersion.v26_4) ? targetVersion.getOriginalVersion() : original;
     }
 
 }

@@ -1,9 +1,9 @@
 /*
  * This file is part of ViaFabricPlus - https://github.com/ViaVersion/ViaFabricPlus
- * Copyright (C) 2021-2026 the original authors
+ * Copyright (C) 2021-2027 the original authors
  *                         - Florian Reuth <git@florianreuth.de>
  *                         - RK_01/RaphiMC
- * Copyright (C) 2023-2026 ViaVersion and contributors
+ * Copyright (C) 2023-2027 ViaVersion and contributors
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -33,8 +33,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(targets = "net.minecraft.world.inventory.BrewingStandMenu$FuelSlot")
 public abstract class MixinBrewingStandMenu_FuelSlot extends Slot {
 
-    public MixinBrewingStandMenu_FuelSlot(Container inventory, int index, int x, int y) {
-        super(inventory, index, x, y);
+    public MixinBrewingStandMenu_FuelSlot(final Container container, final int slot, final int x, final int y, final Section section) {
+        super(container, slot, x, y, section);
     }
 
     @Inject(method = "mayPlaceItem(Lnet/minecraft/world/item/ItemStack;)Z", at = @At("HEAD"), cancellable = true)

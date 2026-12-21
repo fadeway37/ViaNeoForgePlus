@@ -1,9 +1,9 @@
 /*
  * This file is part of ViaFabricPlus - https://github.com/ViaVersion/ViaFabricPlus
- * Copyright (C) 2021-2026 the original authors
+ * Copyright (C) 2021-2027 the original authors
  *                         - Florian Reuth <git@florianreuth.de>
  *                         - RK_01/RaphiMC
- * Copyright (C) 2023-2026 ViaVersion and contributors
+ * Copyright (C) 2023-2027 ViaVersion and contributors
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -30,8 +30,13 @@ import com.viaversion.viafabricplus.protocoltranslator.impl.command.classic.SetT
 import com.viaversion.viaversion.commands.ViaCommandHandler;
 import java.util.concurrent.CompletableFuture;
 import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.suggestions.SerializableCustomSuggestion;
+import net.minecraft.commands.suggestions.SuggestionContext;
+import net.neoforged.neoforge.client.ClientCommandHandler;
 
-public final class ViaFabricPlusCommandHandler extends ViaCommandHandler {
+public final class ViaFabricPlusCommandHandler extends ViaCommandHandler implements SerializableCustomSuggestion {
+
+    private final Type<ViaFabricPlusCommandHandler> suggestionType = SerializableCustomSuggestion.singletonType(this);
 
     public ViaFabricPlusCommandHandler() {
         super(false);
@@ -55,7 +60,13 @@ public final class ViaFabricPlusCommandHandler extends ViaCommandHandler {
         return 1;
     }
 
-    public CompletableFuture<Suggestions> suggestion(CommandContext<CommandSourceStack> ctx, SuggestionsBuilder builder) {
+    @Override
+    public Type<ViaFabricPlusCommandHandler> type() {
+        return this.suggestionType;
+    }
+
+    @Override
+    public CompletableFuture<Suggestions> generate(CommandContext<? extends SuggestionContext> ctx, SuggestionsBuilder builder) {
         String[] args;
         try {
             args = StringArgumentType.getString(ctx, "args").split(" ", -1);
@@ -66,7 +77,7 @@ public final class ViaFabricPlusCommandHandler extends ViaCommandHandler {
         pref[pref.length - 1] = "";
 
         final String prefix = String.join(" ", pref);
-        onTabComplete(new ViaFabricPlusCommandSender(ctx.getSource()), args).stream().map(it -> {
+        onTabComplete(new ViaFabricPlusCommandSender(ClientCommandHandler.getSource()), args).stream().map(it -> {
             final SuggestionsBuilder b = new SuggestionsBuilder(builder.getInput(), prefix.length() + builder.getStart());
             b.suggest(it);
             return b;

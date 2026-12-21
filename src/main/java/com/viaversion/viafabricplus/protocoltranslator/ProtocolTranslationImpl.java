@@ -1,9 +1,9 @@
 /*
  * This file is part of ViaFabricPlus - https://github.com/ViaVersion/ViaFabricPlus
- * Copyright (C) 2021-2026 the original authors
+ * Copyright (C) 2021-2027 the original authors
  *                         - Florian Reuth <git@florianreuth.de>
  *                         - RK_01/RaphiMC
- * Copyright (C) 2023-2026 ViaVersion and contributors
+ * Copyright (C) 2023-2027 ViaVersion and contributors
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -62,7 +62,7 @@ public final class ProtocolTranslationImpl implements ProtocolTranslation {
     public static final AttributeKey<Connection> MINECRAFT_CONNECTION_ATTRIBUTE_KEY = AttributeKey.newInstance("viafabricplus-minecraft-connection");
     public static final AttributeKey<ProtocolVersion> TARGET_VERSION_ATTRIBUTE_KEY = AttributeKey.newInstance("viafabricplus-target-version");
 
-    public static final ProtocolVersion NATIVE_VERSION = ProtocolVersion.v26_3;
+    public static final ProtocolVersion NATIVE_VERSION = ProtocolVersion.v26_4_1;
 
     private final List<BiConsumer<ProtocolVersion, ProtocolVersion>> changeVersionListeners = new ArrayList<>();
 
@@ -146,7 +146,7 @@ public final class ProtocolTranslationImpl implements ProtocolTranslation {
         NeoForge.EVENT_BUS.addListener((RegisterClientCommandsEvent event) -> {
             final var dispatcher = event.getDispatcher();
             final ViaFabricPlusCommandHandler commandHandler = (ViaFabricPlusCommandHandler) Via.getManager().getCommandHandler();
-            final RequiredArgumentBuilder<CommandSourceStack, String> executor = RequiredArgumentBuilder.<CommandSourceStack, String>argument("args", StringArgumentType.greedyString()).executes(commandHandler::execute).suggests(commandHandler::suggestion);
+            final RequiredArgumentBuilder<CommandSourceStack, String> executor = RequiredArgumentBuilder.<CommandSourceStack, String>argument("args", StringArgumentType.greedyString()).executes(commandHandler::execute).suggests(commandHandler.toBrigadier());
 
             dispatcher.register(LiteralArgumentBuilder.<CommandSourceStack>literal("vianeoforgeplus").then(executor).executes(commandHandler::execute));
             dispatcher.register(LiteralArgumentBuilder.<CommandSourceStack>literal("viafabricplus").then(executor).executes(commandHandler::execute));

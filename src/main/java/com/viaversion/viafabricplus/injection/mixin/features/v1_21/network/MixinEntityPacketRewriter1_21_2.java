@@ -1,9 +1,9 @@
 /*
  * This file is part of ViaFabricPlus - https://github.com/ViaVersion/ViaFabricPlus
- * Copyright (C) 2021-2026 the original authors
+ * Copyright (C) 2021-2027 the original authors
  *                         - Florian Reuth <git@florianreuth.de>
  *                         - RK_01/RaphiMC
- * Copyright (C) 2023-2026 ViaVersion and contributors
+ * Copyright (C) 2023-2027 ViaVersion and contributors
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -30,7 +30,7 @@ import org.spongepowered.asm.mixin.injection.Redirect;
 @Mixin(value = EntityPacketRewriter1_21_2.class, remap = false)
 public abstract class MixinEntityPacketRewriter1_21_2 {
 
-    @Redirect(method = "lambda$registerPackets$14", at = @At(value = "INVOKE", target = "Lcom/viaversion/viaversion/api/protocol/packet/PacketWrapper;cancel()V"))
+    @Redirect(method = "lambda$registerPackets$13", at = @At(value = "INVOKE", target = "Lcom/viaversion/viaversion/api/protocol/packet/PacketWrapper;cancel()V"))
     private void dontCancelIdlePacket(PacketWrapper instance) {
     }
 
