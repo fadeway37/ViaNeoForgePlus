@@ -4,7 +4,7 @@ import org.gradle.api.artifacts.component.ModuleComponentIdentifier
 plugins {
     `java-library`
     `maven-publish`
-    id("net.neoforged.moddev") version "2.0.148"
+    id("net.neoforged.moddev") version "2.0.151"
 }
 
 group = property("project_group") as String
@@ -155,7 +155,7 @@ dependencies {
     add("embedded", "net.lenni0451:Reflect:1.6.4")
     add("embedded", "de.florianreuth:classic4j:2.3.1")
 
-    testImplementation(platform("org.junit:junit-bom:6.0.3"))
+    testImplementation(platform("org.junit:junit-bom:6.1.3"))
     testImplementation("org.junit.jupiter:junit-jupiter")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
